@@ -216,10 +216,13 @@ test('packaged advanced examples invoke current Core capability RPC and preserve
   assert.equal(replay.body.replayed, true); assert.equal(replay.body.turn.id, accepted.body.turn.id);
   const otherCapabilities = createModCapabilities({ ownerModId: 'other-mod', resolveAgentRuntime: fixture.resolveAgentRuntime, externalTurnDispatcher, stores: fixture.stores });
   await assert.rejects(otherCapabilities.readExternalTurn({ turnId: accepted.body.turn.id }), /mod_external_turn_not_found/);
-  releaseTurn({ ok: true, answerText: 'x'.repeat(25_000), decision: 'answer', blockers: Array.from({ length: 25 }, (_, index) => `blocker-${index}`) });
+  // Core preserves complete answers; the former 24,000-unit boundary must not clip Unicode or the tail.
+  const answerText = `${'x'.repeat(23_999)}🦉${'x'.repeat(1_000)}\nComplete tail: café 漢字`;
+  releaseTurn({ ok: true, answerText, decision: 'answer', blockers: Array.from({ length: 25 }, (_, index) => `blocker-${index}`) });
   await new Promise(resolve => setImmediate(resolve)); await new Promise(resolve => setImmediate(resolve));
   const completedTurn = await invoke('route-18', { params: { requestId: turnInput.requestId } });
-  assert.equal(completedTurn.body.turn.status, 'succeeded'); assert.equal(completedTurn.body.turn.result.answerText.length, 24_000); assert.equal(completedTurn.body.turn.result.blockers.length, 20);
+  assert.equal(completedTurn.body.turn.status, 'succeeded'); assert.equal(completedTurn.body.turn.result.answerText.length, answerText.length); assert.equal(completedTurn.body.turn.result.blockers.length, 20);
+  assert.equal(completedTurn.body.turn.result.answerText, answerText);
   assert.doesNotMatch(JSON.stringify(completedTurn), /Handle this prompt|idempotencyKey|ownerModId/);
 
   let interruptEntered; const entered = new Promise(resolve => { interruptEntered = resolve; });
