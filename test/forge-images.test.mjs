@@ -90,3 +90,20 @@ test('failed creation never invents a receipt or exposes raw provider details', 
   assert.deepEqual(result.body, { ok: false, error: 'image_request_failed' });
   assert.equal(f.settings.get('forge-image-request:record-1').jobId, null);
 });
+
+test('generation failure is observed before route sanitization and retains durable intent', async () => {
+  const f = fixture(), events = [], failure = new Error('private provider failure');
+  await f.invoke('PUT /images/configuration', { enabled: true });
+  f.context.telemetry = { async observe(phase, work) {
+    assert.equal(arguments.length, 2);
+    events.push(phase);
+    try { return await work(); }
+    catch (error) { assert.equal(error, failure); events.push('failed'); throw error; }
+  } };
+  f.context.forge.images.create = async () => { throw failure; };
+  const result = await f.invoke('POST /images', input);
+  assert.equal(result.status, 500);
+  assert.equal(result.body.error, 'image_request_failed');
+  assert.deepEqual(events, ['persist', 'generate', 'failed']);
+  assert.equal(f.settings.get('forge-image-request:record-1').jobId, null);
+});

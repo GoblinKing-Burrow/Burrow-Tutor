@@ -1,3 +1,4 @@
+import { observe } from './telemetry.mjs';
 import { registerForgeImageRoutes } from './forge-images.mjs';
 
 const DEFAULT_GREETING = 'Hello from the Burrow Reference Mod.';
@@ -47,7 +48,7 @@ export async function activate(context) {
     try {
       requireOperator(request);
       const configuration = validateConfiguration(request.body);
-      await context.settings.set('greeting', configuration.greeting);
+      await observe(context, 'persist', async () => context.settings.set('greeting', configuration.greeting));
       if (Object.hasOwn(configuration, 'secret')) {
         if (configuration.secret) await context.secrets.set('example-secret', configuration.secret);
         else await context.secrets.clear('example-secret');

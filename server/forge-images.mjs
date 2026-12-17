@@ -1,3 +1,4 @@
+import { observe } from './telemetry.mjs';
 import { createHash } from 'node:crypto';
 
 const ENABLED_KEY = 'forge-images-enabled';
@@ -73,7 +74,7 @@ export function registerForgeImageRoutes(context) {
   context.api.put('/images/configuration', route(async (request) => {
     const { enabled } = exactObject(request.body, ['enabled']);
     if (typeof enabled !== 'boolean') fail('image_input_invalid');
-    await context.settings.set(ENABLED_KEY, enabled);
+    await observe(context, 'persist', async () => context.settings.set(ENABLED_KEY, enabled));
     return response(200, { ok: true, enabled });
   }));
 
@@ -91,19 +92,19 @@ export function registerForgeImageRoutes(context) {
       const prior = await context.settings.get(recordKey, null);
       if (prior && prior.promptHash !== promptHash) fail('image_request_conflict', 409);
       if (prior?.jobId) {
-        return response(202, { ok: true, job: await context.forge.jobs.read(prior.jobId), replayed: true });
+        return response(202, { ok: true, job: await observe(context, 'resolve', async () => context.forge.jobs.read(prior.jobId)), replayed: true });
       }
       const status = await context.forge.images.status();
       if (!status.available) fail('images_unavailable', 503);
       // Save intent BEFORE paid dispatch. Retries/reloads reuse exactly this key.
       // Never generate a new key per HTTP retry or use the prompt alone as a key.
-      if (!prior) await context.settings.set(recordKey, { promptHash, jobId: null });
-      const receipt = await context.forge.images.create({
+      if (!prior) await observe(context, 'persist', async () => context.settings.set(recordKey, { promptHash, jobId: null }));
+      const receipt = await observe(context, 'generate', async () => context.forge.images.create({
         prompt,
         idempotencyKey: `image:${input.requestId}`, // Core adds the installed mod ID
-      });
+      }));
       // Persist the receipt before replying; a lost reply can be recovered by retry.
-      await context.settings.set(recordKey, { promptHash, jobId: receipt.job.id });
+      await observe(context, 'persist', async () => context.settings.set(recordKey, { promptHash, jobId: receipt.job.id }));
       return response(202, { ok: true, ...receipt });
     });
   }));
@@ -112,6 +113,6 @@ export function registerForgeImageRoutes(context) {
     const jobId = request.params?.jobId;
     if (typeof jobId !== 'string' || !jobId || jobId.length > 96) fail('image_input_invalid');
     // Core checks same-mod image ownership. Never poll to completion in this route.
-    return response(200, { ok: true, job: await context.forge.jobs.read(jobId) });
+    return response(200, { ok: true, job: await observe(context, 'resolve', async () => context.forge.jobs.read(jobId)) });
   }));
 }
