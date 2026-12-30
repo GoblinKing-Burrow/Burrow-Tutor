@@ -80,7 +80,7 @@ Current imperative hosts also provide `confirm(options)`, `navigate(proceed)`, a
 
 Publish one current save scope with `setDraft({dirty, busy, save, discard})`. Each call replaces the live snapshot. `save()` returns a promise of a boolean: return true only after a successful commit and publishing a clean, not-busy scope; on validation or request failure, show the error and return false. Preserve newer edits. `discard()` restores the baseline synchronously. The host unregisters the scope on disposal, but requests and late DOM writes still need mod-side cancellation checks. Reload/close uses a browser leave warning, not the asynchronous Save/Discard/Stay dialog.
 
-Tutor's Beginner form does not yet register a shared draft or use these helpers. Its cleanup example is not a demonstration of unsaved-change protection. Adding that integration requires a code change and host-lifecycle tests; these docs do not claim it has been implemented.
+Public Tutor 2026.12.29 registers its Beginner greeting/secret form with `setDraft` when the host supplies it, uses **Save changes** and **Discard**, and unregisters on disposal. The example does not store secrets in browser storage. Do not treat optional support in this tutorial example as permission to omit the shared guard from a Mod requiring those helpers.
 
 ## Archive
 

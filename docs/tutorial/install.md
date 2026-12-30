@@ -27,7 +27,7 @@ Open the reference mod’s Control surface to load its greeting and secret-confi
 Open its **Tutor** Settings contribution:
 - Set a non-empty greeting, up to 160 characters after trimming.
 - Optionally enter an example secret, up to 4096 characters.
-- Save the configuration and refresh Control.
+- Choose **Save changes** in the Beginner editor and refresh Control.
 
 The secret is write-only in this UI. After saving, only a configured/not-configured indicator is returned. Leaving the field blank keeps an existing secret; the clear option removes it. Use a disposable test value for this demonstration.
 
