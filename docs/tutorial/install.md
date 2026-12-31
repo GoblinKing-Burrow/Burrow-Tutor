@@ -27,7 +27,7 @@ Open the reference mod’s Control surface to load its greeting and secret-confi
 Open its **Tutor** Settings contribution:
 - Set a non-empty greeting, up to 160 characters after trimming.
 - Optionally enter an example secret, up to 4096 characters.
-- Choose **Save changes** in the Beginner editor and refresh Control.
+- Choose **Save changes** in the category bar on matching Public 2026.12.30; older hosts use the Beginner form button. Refresh Control to verify the saved greeting.
 
 The secret is write-only in this UI. After saving, only a configured/not-configured indicator is returned. Leaving the field blank keeps an existing secret; the clear option removes it. Use a disposable test value for this demonstration.
 
@@ -53,5 +53,3 @@ If the tool is unavailable, check that the mod is enabled and the intended agent
 Uninstall is not a data-erasure operation. Plan data deletion explicitly when adapting the example.
 
 A configuration request returns 401 when Core says authentication is enabled but the request is not authenticated as an operator. Use the normal operator session. When authentication is disabled, this example allows configuration writes.
-
-
