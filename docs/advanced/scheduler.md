@@ -17,6 +17,8 @@ const job = await context.scheduler.create({
 
 Core binds `ownerModId` from the installed host. A mod cannot choose the owner or job ID. Every `list`, `read`, `update`, `delete`, `runs`, and `trigger` is owner-scoped; a foreign job is indistinguishable from a missing one. This is installation ownership, not per-user authorization—your routes must still enforce product access.
 
+**Development 2026.12.31.11 (not in Public 2026.12.31):** Core HTTP PATCH of a visible Mod-managed schedule returns 403 `scheduled_job_mod_managed` without mutation, including enable/pause/resume. Only the owning Mod’s `context.scheduler.update` can edit it. Core reads, Run now and Delete remain available subject to existing owner eligibility and authorization; an unavailable owner returns 404. Public 2026.12.31 retains its previous visible Mod-schedule PATCH path.
+
 Jobs are disabled by default. Prefer create-disabled, show the operator the exact agent/prompt/schedule, then explicitly enable. All jobs use the operator timezone; legacy `timezone` payload fields are ignored. `modelConnectionId` and `model` must be supplied together. On update, set both to `null` to clear an override; Core uses the same selected-model validation as operator jobs.
 
 ## Current Core job kinds versus the Tutor adapter
